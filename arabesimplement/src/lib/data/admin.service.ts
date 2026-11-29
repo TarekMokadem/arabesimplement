@@ -113,6 +113,7 @@ export type AdminOrderDetail = {
   discountEuros: number;
   promoCode: string | null;
   paymentChannelLabel: string;
+  stripePaymentMethodType: string | null;
   billing: {
     prenom: string;
     nom: string;
@@ -526,6 +527,7 @@ export async function getAdminOrderById(
       stripeSubscriptionId: order.stripeSubscriptionId,
       stripePaymentMethodType: order.stripePaymentMethodType,
     }),
+    stripePaymentMethodType: order.stripePaymentMethodType,
     billing,
     linkedUser: order.user
       ? {

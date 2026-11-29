@@ -13,6 +13,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
 import {
+  orderCanBeMarkedPaid,
   orderStatusBadgeClass,
   orderStatusLabel,
 } from "@/lib/orders/order-status-display";
@@ -244,7 +245,7 @@ export function PaiementsHistoryTable({
                         >
                           <Eye className="h-4 w-4" />
                         </Link>
-                        {p.statut === "PENDING" ? (
+                        {orderCanBeMarkedPaid(p.statut) ? (
                           <MarkOrderPaidButton
                             orderId={p.id}
                             montantEuros={p.montant}

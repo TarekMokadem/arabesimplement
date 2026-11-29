@@ -10,6 +10,7 @@ import { formatPrice, formatDateTime } from "@/lib/utils/format";
 import { isDatabaseConfigured } from "@/lib/utils/database";
 import { getAdminOrderById } from "@/lib/data/admin.service";
 import {
+  orderCanBeMarkedPaid,
   orderStatusBadgeClass,
   orderStatusLabel,
 } from "@/lib/orders/order-status-display";
@@ -17,6 +18,7 @@ import { studentSexLabel } from "@/lib/orders/billing-snapshot";
 import { HOURLY_SLOTS_PRICING } from "@/lib/scheduling-mode";
 import { MarkOrderPaidButton } from "@/app/admin/paiements/MarkOrderPaidButton";
 import { DeleteOrderButton } from "@/app/admin/paiements/DeleteOrderButton";
+import { AdminOrderCorrectionForm } from "@/app/admin/paiements/AdminOrderCorrectionForm";
 import type { WeeklySubscriptionStatus } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
@@ -127,7 +129,7 @@ export default async function AdminPaiementDetailPage({
             <Badge className={orderStatusBadgeClass(order.statut)}>
               {orderStatusLabel(order.statut)}
             </Badge>
-            {order.statut === "PENDING" ? (
+            {orderCanBeMarkedPaid(order.statut) ? (
               <MarkOrderPaidButton
                 orderId={order.id}
                 montantEuros={order.totalEuros}
@@ -337,6 +339,24 @@ export default async function AdminPaiementDetailPage({
               </ul>
             </div>
           ) : null}
+        </CardContent>
+      </Card>
+
+      <Card className="bg-white mb-6">
+        <CardHeader className="border-b">
+          <CardTitle className="font-serif text-lg text-primary">
+            Rectifier ce paiement
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="pt-4">
+          <AdminOrderCorrectionForm
+            key={`${order.statut}-${order.totalEuros}-${order.stripePaymentMethodType ?? ""}`}
+            orderId={order.id}
+            statut={order.statut}
+            montantEuros={order.totalEuros}
+            channel={order.stripePaymentMethodType}
+            billing={order.billing}
+          />
         </CardContent>
       </Card>
 

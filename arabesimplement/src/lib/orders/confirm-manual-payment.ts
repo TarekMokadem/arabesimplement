@@ -52,10 +52,14 @@ export async function confirmPendingOrderAsReceived(
   if (!order) {
     return { success: false, error: "Commande introuvable." };
   }
-  if (order.statut !== "PENDING") {
+  if (order.statut === "PAID") {
+    return { success: true };
+  }
+  if (order.statut !== "PENDING" && order.statut !== "FAILED") {
     return {
       success: false,
-      error: "Seules les commandes en attente peuvent être validées ainsi.",
+      error:
+        "Seules les commandes en attente ou marquées échouées peuvent être validées ainsi.",
     };
   }
 
@@ -79,7 +83,10 @@ export async function confirmPendingOrderAsReceived(
             paymentMethodType =
               stripePaymentMethodTypeFromExpandedPaymentIntent(pi) ??
               paymentMethodType;
-          } else if (canCancelPaymentIntent(pi.status)) {
+          } else if (
+            order.statut === "PENDING" &&
+            canCancelPaymentIntent(pi.status)
+          ) {
             await stripe.paymentIntents.cancel(pi.id);
           }
         } catch (e) {
@@ -97,7 +104,7 @@ export async function confirmPendingOrderAsReceived(
           });
           if (subscriptionLooksPaid(sub)) {
             alreadyPaidOnStripe = true;
-          } else {
+          } else if (order.statut === "PENDING") {
             await stripe.subscriptions.cancel(stripeSubscriptionId);
             stripeSubscriptionId = hasHourlyItems
               ? `mock_sub_${orderId}`

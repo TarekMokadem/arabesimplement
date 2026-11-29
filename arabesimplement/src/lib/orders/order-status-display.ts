@@ -15,6 +15,10 @@ export function orderStatusLabel(s: OrderStatus): string {
   }
 }
 
+export function orderCanBeMarkedPaid(s: OrderStatus): boolean {
+  return s === "PENDING" || s === "FAILED";
+}
+
 export function orderStatusBadgeClass(s: OrderStatus): string {
   switch (s) {
     case "PAID":

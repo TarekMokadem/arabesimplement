@@ -26,6 +26,7 @@ export async function markOrderPaidManuallyAsAdmin(
   }
 
   revalidatePath("/admin/paiements");
+  revalidatePath(`/admin/paiements/${orderId}`);
   revalidatePath("/admin");
   revalidatePath("/tableau-de-bord");
   revalidatePath("/historique-achats");
