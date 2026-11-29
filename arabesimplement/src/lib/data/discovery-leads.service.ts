@@ -1,6 +1,11 @@
+import type { DiscoveryLeadStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { isDatabaseConfigured } from "@/lib/utils/database";
 import { discoveryReadingLevelLabel } from "@/lib/discovery/reading-level";
+import {
+  discoveryLeadStatusIsOpen,
+  type DiscoveryLeadStatusId,
+} from "@/lib/discovery/lead-status";
 
 /** Même e-mail dans cette fenêtre = mise à jour de la fiche (formulaire puis Calendly). */
 const SAME_PERSON_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -27,14 +32,14 @@ export type AdminDiscoveryLead = {
   niveauLabel: string;
   calendlyEventUri: string | null;
   notes: string | null;
-  traite: boolean;
+  statut: DiscoveryLeadStatusId;
   createdAt: Date;
   updatedAt: Date;
 };
 
 export type AdminDiscoveryLeadSummary = {
   total: number;
-  aTraiter: number;
+  aSuivre: number;
 };
 
 function toAdminLead(row: {
@@ -47,7 +52,7 @@ function toAdminLead(row: {
   niveau: string;
   calendlyEventUri: string | null;
   notes: string | null;
-  traite: boolean;
+  statut: DiscoveryLeadStatus;
   createdAt: Date;
   updatedAt: Date;
 }): AdminDiscoveryLead {
@@ -63,7 +68,7 @@ function toAdminLead(row: {
     niveauLabel: discoveryReadingLevelLabel(row.niveau),
     calendlyEventUri: row.calendlyEventUri,
     notes: row.notes,
-    traite: row.traite,
+    statut: row.statut,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -126,15 +131,17 @@ export async function getDiscoveryLeadById(
 }
 
 export async function getAdminDiscoveryLeadSummary(): Promise<AdminDiscoveryLeadSummary> {
-  if (!isDatabaseConfigured()) return { total: 0, aTraiter: 0 };
+  if (!isDatabaseConfigured()) return { total: 0, aSuivre: 0 };
   try {
-    const [total, aTraiter] = await Promise.all([
-      prisma.discoveryLead.count(),
-      prisma.discoveryLead.count({ where: { traite: false } }),
-    ]);
-    return { total, aTraiter };
+    const rows = await prisma.discoveryLead.findMany({
+      select: { statut: true },
+    });
+    return {
+      total: rows.length,
+      aSuivre: rows.filter((r) => discoveryLeadStatusIsOpen(r.statut)).length,
+    };
   } catch (e) {
     console.error("[getAdminDiscoveryLeadSummary]", e);
-    return { total: 0, aTraiter: 0 };
+    return { total: 0, aSuivre: 0 };
   }
 }

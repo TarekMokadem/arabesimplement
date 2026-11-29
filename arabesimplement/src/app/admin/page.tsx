@@ -50,7 +50,7 @@ export default async function AdminDashboardPage() {
         [],
         [],
         [],
-        { total: 0, aTraiter: 0 },
+        { total: 0, aSuivre: 0 },
       ];
 
   const revenusChange =
@@ -201,10 +201,12 @@ export default async function AdminDashboardPage() {
             </CardHeader>
             <CardContent>
               <p className="text-2xl font-bold text-primary">
-                {discovery.aTraiter}
+                {discovery.aSuivre}
               </p>
               <p className="text-sm text-gray-500 mt-1">
-                {discovery.aTraiter === 1 ? "demande à traiter" : "demandes à traiter"}
+                {discovery.aSuivre === 1
+                  ? "prospect à suivre"
+                  : "prospects à suivre"}
                 {discovery.total > 0 ? ` · ${discovery.total} au total` : ""}
               </p>
             </CardContent>

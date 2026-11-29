@@ -6,6 +6,10 @@ import { prisma } from "@/lib/prisma";
 import { requireAdminSession } from "@/lib/auth/require-admin";
 import { isDatabaseConfigured } from "@/lib/utils/database";
 import { prismaActionErrorMessage } from "@/lib/utils/prisma-action-error";
+import {
+  discoveryLeadStatusesInclude,
+  type DiscoveryLeadStatusId,
+} from "@/lib/discovery/lead-status";
 
 export type DiscoveryLeadAdminResult =
   | { success: true }
@@ -19,20 +23,24 @@ function revalidateInbox(id?: string): void {
   if (id) revalidatePath(`/admin/cours-decouverte/${id}`);
 }
 
-export async function setDiscoveryLeadTraite(
+export async function setDiscoveryLeadStatus(
   id: string,
-  traite: boolean
+  statut: string
 ): Promise<DiscoveryLeadAdminResult> {
   const admin = await requireAdminSession();
   if (!admin) return { success: false, error: "Non autorisé." };
   if (!isDatabaseConfigured()) {
     return { success: false, error: "Base de données non configurée." };
   }
+  if (!discoveryLeadStatusesInclude(statut)) {
+    return { success: false, error: "Statut inconnu." };
+  }
+  const next: DiscoveryLeadStatusId = statut;
 
   try {
     await prisma.discoveryLead.update({
       where: { id },
-      data: { traite },
+      data: { statut: next },
     });
     revalidateInbox(id);
     return { success: true };

@@ -1,13 +1,14 @@
 import { getDiscoveryLeadsForAdmin } from "@/lib/data/discovery-leads.service";
 import { isDatabaseConfigured } from "@/lib/utils/database";
 import { DiscoveryLeadsTable } from "@/app/admin/cours-decouverte/DiscoveryLeadsTable";
+import { discoveryLeadStatusIsOpen } from "@/lib/discovery/lead-status";
 
 export const dynamic = "force-dynamic";
 
 export default async function CoursDecouvertePage() {
   const db = isDatabaseConfigured();
   const leads = db ? await getDiscoveryLeadsForAdmin() : [];
-  const aTraiter = leads.filter((l) => !l.traite).length;
+  const aSuivre = leads.filter((l) => discoveryLeadStatusIsOpen(l.statut)).length;
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">
@@ -17,14 +18,15 @@ export default async function CoursDecouvertePage() {
         </h1>
         <p className="text-gray-500 mt-1">
           Toutes les demandes du formulaire (coordonnées, pays, niveau, créneau
-          Calendly).
+          Calendly). Classez chaque prospect : à rappeler, sans créneau, sans
+          réponse, souhaite s’inscrire, inscrit, etc.
         </p>
         <p className="text-sm text-gray-500 mt-2">
           {leads.length} demande{leads.length > 1 ? "s" : ""}
-          {aTraiter > 0
-            ? ` · ${aTraiter} à traiter`
+          {aSuivre > 0
+            ? ` · ${aSuivre} à suivre`
             : leads.length > 0
-              ? " · tout est traité"
+              ? " · aucun prospect en cours"
               : ""}
         </p>
       </div>
@@ -49,8 +51,9 @@ export default async function CoursDecouvertePage() {
             pays: l.pays,
             niveauLabel: l.niveauLabel,
             hasCalendly: Boolean(l.calendlyEventUri),
-            traite: l.traite,
+            statut: l.statut,
             dateLabel: l.createdAt.toLocaleString("fr-FR"),
+            createdAtMs: l.createdAt.getTime(),
           }))}
         />
       )}

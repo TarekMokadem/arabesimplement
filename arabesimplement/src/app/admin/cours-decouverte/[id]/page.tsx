@@ -12,6 +12,10 @@ import { normalizeWhatsappHref } from "@/lib/utils/whatsapp-link";
 import { getDiscoveryLeadById } from "@/lib/data/discovery-leads.service";
 import { DiscoveryLeadNotesForm } from "@/app/admin/cours-decouverte/DiscoveryLeadNotesForm";
 import { DiscoveryLeadDetailActions } from "@/app/admin/cours-decouverte/DiscoveryLeadDetailActions";
+import {
+  discoveryLeadStatusBadgeClass,
+  discoveryLeadStatusLabel,
+} from "@/lib/discovery/lead-status";
 
 export const dynamic = "force-dynamic";
 
@@ -67,13 +71,9 @@ export default async function AdminDiscoveryLeadDetailPage({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {lead.traite ? (
-            <Badge className="bg-gray-100 text-gray-700">Traité</Badge>
-          ) : (
-            <Badge className="bg-secondary text-secondary-foreground">
-              À traiter
-            </Badge>
-          )}
+          <Badge className={discoveryLeadStatusBadgeClass(lead.statut)}>
+            {discoveryLeadStatusLabel(lead.statut)}
+          </Badge>
           {lead.calendlyEventUri ? (
             <Badge className="bg-emerald-100 text-emerald-800">
               Créneau réservé
@@ -84,7 +84,7 @@ export default async function AdminDiscoveryLeadDetailPage({
           <DiscoveryLeadDetailActions
             leadId={lead.id}
             fullName={lead.fullName}
-            traite={lead.traite}
+            statut={lead.statut}
           />
         </div>
       </div>

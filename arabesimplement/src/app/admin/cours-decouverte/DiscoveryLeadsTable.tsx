@@ -11,6 +11,18 @@ import { Card, CardContent } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
 import { deleteDiscoveryLead } from "@/app/admin/cours-decouverte/actions";
+import { DiscoveryLeadStatusSelect } from "@/app/admin/cours-decouverte/DiscoveryLeadStatusSelect";
+import type { DiscoveryLeadStatusId } from "@/lib/discovery/lead-status";
+import {
+  INBOX_FILTER_OPTIONS,
+  INBOX_SORT_OPTIONS,
+  compareInboxLeads,
+  inboxFilterIsActive,
+  leadMatchesInboxFilters,
+  toggleInboxFilter,
+  type InboxFilterId,
+  type InboxSortId,
+} from "@/lib/discovery/lead-inbox";
 
 export type DiscoveryLeadHistoryRow = {
   id: string;
@@ -20,19 +32,13 @@ export type DiscoveryLeadHistoryRow = {
   pays: string;
   niveauLabel: string;
   hasCalendly: boolean;
-  traite: boolean;
+  statut: DiscoveryLeadStatusId;
   dateLabel: string;
+  createdAtMs: number;
 };
 
-const FILTERS = [
-  { id: "ALL", label: "Tous" },
-  { id: "TODO", label: "À traiter" },
-  { id: "DONE", label: "Traités" },
-  { id: "SLOT", label: "Créneau choisi" },
-  { id: "NOSLOT", label: "Sans créneau" },
-] as const;
-
-type FilterId = (typeof FILTERS)[number]["id"];
+const sortSelectClass =
+  "h-8 rounded-lg border border-input bg-white px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 export function DiscoveryLeadsTable({
   leads,
@@ -40,37 +46,19 @@ export function DiscoveryLeadsTable({
   leads: DiscoveryLeadHistoryRow[];
 }) {
   const router = useRouter();
-  const [filter, setFilter] = useState<FilterId>("ALL");
+  const [selected, setSelected] = useState<InboxFilterId[]>(["OPEN"]);
+  const [sort, setSort] = useState<InboxSortId>("DATE_DESC");
   const [pending, startTransition] = useTransition();
 
   const visible = useMemo(() => {
-    switch (filter) {
-      case "TODO":
-        return leads.filter((l) => !l.traite);
-      case "DONE":
-        return leads.filter((l) => l.traite);
-      case "SLOT":
-        return leads.filter((l) => l.hasCalendly);
-      case "NOSLOT":
-        return leads.filter((l) => !l.hasCalendly);
-      default:
-        return leads;
-    }
-  }, [filter, leads]);
+    return leads
+      .filter((l) => leadMatchesInboxFilters(l, selected))
+      .sort((a, b) => compareInboxLeads(a, b, sort));
+  }, [leads, selected, sort]);
 
-  const countFor = (id: FilterId): number => {
-    switch (id) {
-      case "TODO":
-        return leads.filter((l) => !l.traite).length;
-      case "DONE":
-        return leads.filter((l) => l.traite).length;
-      case "SLOT":
-        return leads.filter((l) => l.hasCalendly).length;
-      case "NOSLOT":
-        return leads.filter((l) => !l.hasCalendly).length;
-      default:
-        return leads.length;
-    }
+  const countFor = (id: InboxFilterId): number => {
+    if (id === "ALL") return leads.length;
+    return leads.filter((l) => leadMatchesInboxFilters(l, [id])).length;
   };
 
   const remove = (id: string, name: string) => {
@@ -88,24 +76,45 @@ export function DiscoveryLeadsTable({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-1.5">
-        {FILTERS.map((f) => (
-          <Button
-            key={f.id}
-            type="button"
-            size="sm"
-            variant={filter === f.id ? "secondary" : "outline"}
-            onClick={() => setFilter(f.id)}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+        <div className="flex flex-wrap gap-1.5">
+          {INBOX_FILTER_OPTIONS.map((f) => {
+            const active = inboxFilterIsActive(selected, f.id);
+            return (
+              <Button
+                key={f.id}
+                type="button"
+                size="sm"
+                variant={active ? "secondary" : "outline"}
+                aria-pressed={active}
+                onClick={() => setSelected((prev) => toggleInboxFilter(prev, f.id))}
+              >
+                {f.label}
+                <span className="ml-1.5 text-xs opacity-70">{countFor(f.id)}</span>
+              </Button>
+            );
+          })}
+        </div>
+        <label className="flex items-center gap-2 shrink-0 text-sm text-gray-600">
+          <span className="whitespace-nowrap">Trier par</span>
+          <select
+            className={sortSelectClass}
+            value={sort}
+            onChange={(e) => setSort(e.target.value as InboxSortId)}
+            aria-label="Trier les demandes"
           >
-            {f.label}
-            <span className="ml-1.5 text-xs opacity-70">{countFor(f.id)}</span>
-          </Button>
-        ))}
+            {INBOX_SORT_OPTIONS.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       <Card className="bg-white">
         <CardContent className="p-0 overflow-x-auto">
-          <table className="w-full min-w-[720px]">
+          <table className="w-full min-w-[860px]">
             <thead className="bg-gray-50 border-b">
               <tr>
                 <th className="text-left p-4 font-medium text-gray-600">
@@ -174,15 +183,11 @@ export function DiscoveryLeadsTable({
                       )}
                     </td>
                     <td className="p-4">
-                      {lead.traite ? (
-                        <Badge className="bg-gray-100 text-gray-700">
-                          Traité
-                        </Badge>
-                      ) : (
-                        <Badge className="bg-secondary text-secondary-foreground">
-                          À traiter
-                        </Badge>
-                      )}
+                      <DiscoveryLeadStatusSelect
+                        leadId={lead.id}
+                        statut={lead.statut}
+                        size="compact"
+                      />
                     </td>
                     <td className="p-4">
                       <div className="flex items-center gap-1">

@@ -79,6 +79,17 @@ enum WeeklySubscriptionStatus {
   PAST_DUE
 }
 
+/** Pipeline de suivi d’un prospect cours découverte. */
+enum DiscoveryLeadStatus {
+  NOUVEAU
+  A_RAPPELER
+  CRENEAU_NON_CHOISI
+  PAS_DE_REPONSE
+  SOUHAITE_S_INSCRIRE
+  INSCRIT
+  SANS_SUITE
+}
+
 model User {
   id           String    @id @default(uuid())
   email        String    @unique
@@ -371,13 +382,13 @@ model DiscoveryLead {
   niveau           String
   calendlyEventUri String?  @map("calendly_event_uri") @db.Text
   notes            String?  @db.Text
-  traite           Boolean  @default(false)
+  statut           DiscoveryLeadStatus @default(NOUVEAU)
   createdAt        DateTime @default(now()) @map("created_at")
   updatedAt        DateTime @updatedAt @map("updated_at")
 
   @@index([email])
   @@index([createdAt])
-  @@index([traite])
+  @@index([statut])
   @@map("discovery_leads")
 }
 
