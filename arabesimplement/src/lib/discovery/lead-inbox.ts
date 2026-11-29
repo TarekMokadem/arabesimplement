@@ -23,8 +23,12 @@ export const INBOX_FILTER_OPTIONS: { id: InboxFilterId; label: string }[] = [
   { id: "NOSLOT", label: "Sans Calendly" },
 ];
 
-const OPPOSITES: Record<InboxFilterId, readonly InboxFilterId[]> = {
-  ALL: [],
+type InboxFilterWithoutAll = Exclude<InboxFilterId, "ALL">;
+
+const OPPOSITES: Record<
+  InboxFilterWithoutAll,
+  readonly InboxFilterWithoutAll[]
+> = {
   OPEN: ["INSCRIT", "SANS_SUITE"],
   NOUVEAU: [],
   A_RAPPELER: [],
@@ -99,7 +103,9 @@ export function toggleInboxFilter(
   clicked: InboxFilterId
 ): InboxFilterId[] {
   if (clicked === "ALL") return [];
-  const next = new Set(selected.filter((id) => id !== "ALL"));
+  const next = new Set<InboxFilterWithoutAll>(
+    selected.filter((id): id is InboxFilterWithoutAll => id !== "ALL")
+  );
   if (next.has(clicked)) {
     next.delete(clicked);
     return [...next];
