@@ -12,6 +12,10 @@ import {
   stripePaymentMethodTypeFromPaymentIntent,
 } from "@/lib/stripe/stripe-payment-method-type";
 import { resolveIncompleteSubscriptionInvoicePayment } from "@/lib/stripe/incomplete-subscription-payment";
+import {
+  paymentIntentCheckoutMethods,
+  subscriptionCheckoutPaymentSettings,
+} from "@/lib/stripe/checkout-payment-methods";
 import { ensureStripeCustomerForCheckout } from "@/lib/stripe/checkout-customer";
 import {
   recurringCartStripePriceIdForMinutes,
@@ -195,7 +199,7 @@ export async function createOrder(
         items: subItems,
         metadata: { orderId },
         payment_behavior: "default_incomplete",
-        payment_settings: { save_default_payment_method: "on_subscription" },
+        payment_settings: subscriptionCheckoutPaymentSettings(),
         expand: ["latest_invoice"],
         ...(discountEuros > 0 && appliedPromo
           ? {
@@ -263,7 +267,7 @@ export async function createOrder(
         orderId,
         ...(appliedPromo ? { promoCode: appliedPromo } : {}),
       },
-      automatic_payment_methods: { enabled: true },
+      ...paymentIntentCheckoutMethods(),
     });
 
     if (!paymentIntent.client_secret) {

@@ -75,8 +75,7 @@ function PaymentForm({
       <PaymentElement
         onReady={() => setPaymentElementReady(true)}
         options={{
-          /** Ordre des moyens de paiement (PayPal avant carte si activé sur le compte Stripe). */
-          paymentMethodOrder: ["paypal", "card"],
+          paymentMethodOrder: ["card"],
         }}
       />
       {!paymentElementReady ? (
@@ -132,6 +131,7 @@ export function StripePaymentSection({
   const options = useMemo(
     () => ({
       clientSecret,
+      locale: "fr" as const,
       appearance: {
         theme: "stripe" as const,
         variables: { colorPrimary: "#324530" },
