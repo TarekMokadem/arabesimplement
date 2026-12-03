@@ -6,6 +6,7 @@ import type {
 } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { isDatabaseConfigured } from "@/lib/utils/database";
+import { orderedStudentFollowUps, type StudentFollowUpId } from "@/lib/students/follow-up";
 import {
   parseBillingSnapshot,
   readBillingSnapshotFields,
@@ -59,6 +60,11 @@ export type AdminFormationRow = {
   imageUrl: string | null;
 };
 
+export type AdminUserFormation = {
+  id: string;
+  titre: string;
+};
+
 export type AdminUserRow = {
   id: string;
   prenom: string;
@@ -66,6 +72,8 @@ export type AdminUserRow = {
   email: string;
   telephone: string | null;
   role: "STUDENT" | "ADMIN";
+  suivi: StudentFollowUpId[];
+  formations: AdminUserFormation[];
   formationsCount: number;
   createdAt: Date;
 };
@@ -413,19 +421,46 @@ export async function getAdminUserList(): Promise<AdminUserRow[]> {
   const users = await prisma.user.findMany({
     orderBy: { createdAt: "desc" },
     include: {
-      _count: { select: { enrollments: true } },
+      enrollments: {
+        select: {
+          formationId: true,
+          formation: { select: { titre: true } },
+        },
+      },
     },
   });
-  return users.map((u) => ({
-    id: u.id,
-    prenom: u.prenom,
-    nom: u.nom,
-    email: u.email,
-    telephone: u.telephone,
-    role: u.role,
-    formationsCount: u._count.enrollments,
-    createdAt: u.createdAt,
-  }));
+  return users.map((u) => {
+    const formations = uniqueFormations(u.enrollments);
+    return {
+      id: u.id,
+      prenom: u.prenom,
+      nom: u.nom,
+      email: u.email,
+      telephone: u.telephone,
+      role: u.role,
+      suivi: orderedStudentFollowUps(u.suivi),
+      formations,
+      formationsCount: formations.length,
+      createdAt: u.createdAt,
+    };
+  });
+}
+
+function uniqueFormations(
+  enrollments: { formationId: string; formation: { titre: string } }[]
+): AdminUserFormation[] {
+  const byId = new Map<string, AdminUserFormation>();
+  for (const enrollment of enrollments) {
+    if (!byId.has(enrollment.formationId)) {
+      byId.set(enrollment.formationId, {
+        id: enrollment.formationId,
+        titre: enrollment.formation.titre,
+      });
+    }
+  }
+  return [...byId.values()].sort((a, b) =>
+    a.titre.localeCompare(b.titre, "fr", { sensitivity: "base" })
+  );
 }
 
 export async function getUserForAdminById(id: string) {

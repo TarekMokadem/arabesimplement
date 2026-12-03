@@ -14,6 +14,17 @@ enum UserRole {
   ADMIN
 }
 
+/** Classement admin d’un élève (suivi), indépendant du paiement Stripe. */
+enum StudentFollowUp {
+  A_CLASSER
+  EN_ATTENTE_CLASSE
+  CONTINUE
+  PAIEMENT_A_RENOUVELER
+  PROBLEME
+  A_RECONTACTER
+  SOUHAITE_ARRETER
+}
+
 /** Lien e-mail : mot de passe oublié (public) ou changement demandé depuis l’espace élève. */
 enum PasswordResetPurpose {
   FORGOT
@@ -101,6 +112,8 @@ model User {
   /** Client Stripe (abonnements cours à la carte). */
   stripeCustomerId String? @unique @map("stripe_customer_id")
   role         UserRole  @default(STUDENT)
+  /** Tags de suivi saisis sur la fiche élève (un ou plusieurs). */
+  suivi        StudentFollowUp[] @default([A_CLASSER]) @map("suivi")
   createdAt    DateTime  @default(now()) @map("created_at")
   updatedAt    DateTime  @updatedAt @map("updated_at")
 
@@ -109,6 +122,7 @@ model User {
   courseWeeklySubscriptions CourseWeeklySubscription[]
   passwordResetTokens    PasswordResetToken[]
 
+  @@index([suivi], type: Gin)
   @@map("users")
 }
 

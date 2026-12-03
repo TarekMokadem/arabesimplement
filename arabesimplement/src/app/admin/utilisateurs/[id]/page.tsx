@@ -15,6 +15,8 @@ import {
   parseJourneeSlotsFromJson,
 } from "@/lib/creneau-display";
 import { isDatabaseConfigured } from "@/lib/utils/database";
+import { StudentFollowUpTags } from "../StudentFollowUpTags";
+import { orderedStudentFollowUps } from "@/lib/students/follow-up";
 
 function detailLinesForGroup(group: LearnerCourseDisplayGroup): string[] {
   const lines: string[] = [];
@@ -120,7 +122,7 @@ export default async function AdminLearnerDetailPage({
             )}
           >
             <ArrowLeft className="h-4 w-4 mr-1" />
-            Utilisateurs
+            Élèves
           </Link>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-primary">
             {user.prenom} {user.nom}
@@ -155,6 +157,24 @@ export default async function AdminLearnerDetailPage({
           </Link>
         </div>
       </div>
+
+      {user.role === "STUDENT" ? (
+        <section aria-labelledby="tags-eleve" className="mb-10 space-y-3">
+          <h2
+            id="tags-eleve"
+            className="font-serif text-xl font-semibold text-primary"
+          >
+            Tags
+          </h2>
+          <p className="text-sm text-gray-600">
+            Un élève peut avoir plusieurs tags. Cliquez pour les ajouter ou les retirer.
+          </p>
+          <StudentFollowUpTags
+            userId={user.id}
+            suivis={orderedStudentFollowUps(user.suivi)}
+          />
+        </section>
+      ) : null}
 
       {user.role !== "STUDENT" ? (
         <p className="text-sm text-gray-600">

@@ -9,10 +9,22 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
+/**
+ * `pg` traite encore sslmode=require comme verify-full et affiche un
+ * avertissement. verify-full garde la vérification du certificat.
+ */
+function pgConnectionString(raw: string): string {
+  return raw.replace(
+    /([?&])sslmode=(?:prefer|require|verify-ca)(?=&|$)/gi,
+    "$1sslmode=verify-full"
+  );
+}
+
 function createPrismaClient(): PrismaClient {
-  const connectionString =
+  const connectionString = pgConnectionString(
     process.env.DATABASE_URL ??
-    "postgresql://placeholder:placeholder@localhost:5432/placeholder";
+      "postgresql://placeholder:placeholder@localhost:5432/placeholder"
+  );
 
   const pool = new pg.Pool({
     connectionString,
