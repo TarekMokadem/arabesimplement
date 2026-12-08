@@ -9,7 +9,10 @@ import { CheckoutStepper } from "@/components/shop/CheckoutStepper";
 import { CartItemDetailList } from "@/components/shop/CartItemDetailList";
 import { StripePaymentSection } from "@/components/shop/StripePaymentSection";
 import { PaypalMeCheckoutBlock } from "@/components/shop/PaypalMeCheckoutBlock";
-import { PaymentExperiencePreface } from "@/components/shop/PaymentExperiencePreface";
+import {
+  CheckoutPaymentChoice,
+  type CheckoutPayChoice,
+} from "@/components/shop/CheckoutPaymentChoice";
 import { CheckoutTotals } from "@/components/shop/CheckoutTotals";
 import { CartLinePrice } from "@/components/shop/CartLinePrice";
 import { useCart } from "@/hooks/useCart";
@@ -38,6 +41,7 @@ export default function PaiementPage() {
   const { items, isHydrated: cartHydrated } = useCart();
   const [isLoading, setIsLoading] = useState(false);
   const [orderInfo, setOrderInfo] = useState<StoredCheckoutOrder | null>(null);
+  const [payChoice, setPayChoice] = useState<CheckoutPayChoice | null>(null);
 
   useEffect(() => {
     if (!cartHydrated) return;
@@ -83,6 +87,23 @@ export default function PaiementPage() {
       email: orderInfo.email,
     }).toString();
   }, [orderInfo]);
+
+  const showStripeForm =
+    useStripeCheckout &&
+    !!orderInfo?.stripePublishableKey &&
+    !!orderInfo.clientSecret &&
+    confirmationQuery.length > 0;
+
+  const showPaypal =
+    !!orderInfo?.orderId &&
+    orderInfo.paymentMode === "stripe" &&
+    !orderInfo.orderId.startsWith("ORD-MOCK") &&
+    total > 0;
+
+  const offerPayChoice = showStripeForm && showPaypal;
+  const showCardForm = showStripeForm && (!offerPayChoice || payChoice === "card");
+  const showPaypalForm =
+    showPaypal && (!offerPayChoice || payChoice === "paypal");
 
   const handleMockPayment = async () => {
     setIsLoading(true);
@@ -147,8 +168,8 @@ export default function PaiementPage() {
         </h1>
         <p className="text-sm text-gray-600 mb-8">
           {orderInfo?.checkoutKind === "hourly_only"
-            ? "Abonnement : prélèvement automatique via Stripe (carte). Un lien PayPal.me (compte paramétré par l’équipe) est aussi proposé pour un règlement manuel si besoin — indiquez la référence commande."
-            : "Règlement par carte ou PayPal via Stripe, ou virement direct PayPal.me selon votre choix ci-dessous."}
+            ? "Abonnement : carte bancaire (prélèvement automatique chaque mois) ou PayPal."
+            : "Carte bancaire ou PayPal."}
         </p>
 
         {orderInfo?.checkoutKind === "hourly_only" ? (
@@ -172,25 +193,28 @@ export default function PaiementPage() {
                 <div className="flex items-center gap-3 pb-4 border-b">
                   <Lock className="h-5 w-5 text-accent" />
                   <span className="text-sm text-gray-600">
-                    Paiement sécurisé (Stripe — carte ou PayPal selon affichage)
+                    Paiement sécurisé
                   </span>
                 </div>
 
-                {useStripeCheckout &&
-                orderInfo.stripePublishableKey &&
-                orderInfo.clientSecret &&
-                confirmationQuery ? (
-                  <>
-                    <PaymentExperiencePreface />
-                    <StripePaymentSection
-                      publishableKey={orderInfo.stripePublishableKey}
-                      clientSecret={orderInfo.clientSecret}
-                      amountLabel={amountLabel}
-                      onPaid={handleStripePaid}
-                      confirmationSearchParams={confirmationQuery}
-                    />
-                  </>
-                ) : (
+                {offerPayChoice ? (
+                  <CheckoutPaymentChoice
+                    value={payChoice}
+                    onChange={setPayChoice}
+                  />
+                ) : null}
+
+                {showCardForm && orderInfo?.stripePublishableKey && orderInfo.clientSecret ? (
+                  <StripePaymentSection
+                    publishableKey={orderInfo.stripePublishableKey}
+                    clientSecret={orderInfo.clientSecret}
+                    amountLabel={amountLabel}
+                    onPaid={handleStripePaid}
+                    confirmationSearchParams={confirmationQuery}
+                  />
+                ) : null}
+
+                {!showStripeForm ? (
                   <div className="space-y-4">
                     <div className="p-4 border rounded-lg bg-gray-50">
                       <p className="text-sm text-gray-500 mb-4">
@@ -227,36 +251,19 @@ export default function PaiementPage() {
                       )}
                     </Button>
                   </div>
-                )}
+                ) : null}
 
-                {orderInfo?.orderId &&
-                orderInfo.paymentMode === "stripe" &&
-                !orderInfo.orderId.startsWith("ORD-MOCK") &&
-                total > 0 ? (
-                  <>
-                    <div className="relative py-2">
-                      <div
-                        className="absolute inset-0 flex items-center"
-                        aria-hidden
-                      >
-                        <span className="w-full border-t border-gray-200" />
-                      </div>
-                      <div className="relative flex justify-center">
-                        <span className="bg-white px-3 text-xs text-gray-500 uppercase tracking-wide">
-                          ou
-                        </span>
-                      </div>
-                    </div>
-                    <PaypalMeCheckoutBlock
-                      amountEuros={total}
-                      orderId={orderInfo.orderId}
-                      confirmationHref={
-                        confirmationQuery
-                          ? `/commande/confirmation?${confirmationQuery}`
-                          : undefined
-                      }
-                    />
-                  </>
+                {showPaypalForm && orderInfo?.orderId ? (
+                  <PaypalMeCheckoutBlock
+                    amountEuros={total}
+                    orderId={orderInfo.orderId}
+                    showHeading={!offerPayChoice}
+                    confirmationHref={
+                      confirmationQuery
+                        ? `/commande/confirmation?${confirmationQuery}`
+                        : undefined
+                    }
+                  />
                 ) : null}
 
                 <div className="flex items-center justify-center gap-4 pt-4 text-xs text-gray-400">
