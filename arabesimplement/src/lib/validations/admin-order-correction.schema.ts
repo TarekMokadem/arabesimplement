@@ -4,6 +4,7 @@ export const ADMIN_ORDER_STATUTS = [
   "PENDING",
   "PAID",
   "FAILED",
+  "CANCELED",
   "REFUNDED",
 ] as const;
 

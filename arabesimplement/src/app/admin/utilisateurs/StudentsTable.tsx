@@ -17,7 +17,7 @@ import {
 import {
   STUDENT_ROLE_FILTER_IDS,
   STUDENT_SORT_OPTIONS,
-  STUDENT_STATUS_FILTER_OPTIONS,
+  STUDENT_STATUS_FILTER_GROUPS,
   compareStudents,
   studentMatchesFormationFilters,
   studentMatchesRoleFilters,
@@ -195,27 +195,38 @@ export function StudentsTable({
         </label>
       </div>
 
-      <div className="flex flex-wrap gap-1.5">
-        {STUDENT_STATUS_FILTER_OPTIONS.map((filter) => {
-          const active = studentStatusFilterIsActive(statusFilters, filter.id);
-          return (
-            <Button
-              key={filter.id}
-              type="button"
-              size="sm"
-              variant={active ? "secondary" : "outline"}
-              aria-pressed={active}
-              onClick={() =>
-                setStatusFilters((prev) =>
-                  toggleStudentStatusFilter(prev, filter.id)
-                )
-              }
-            >
-              {filter.label}
-              <span className="ml-1.5 text-xs opacity-70">{countFor(filter.id)}</span>
-            </Button>
-          );
-        })}
+      <div className="space-y-3">
+        {STUDENT_STATUS_FILTER_GROUPS.map((group) => (
+          <div key={group.id} className="flex flex-wrap items-center gap-1.5">
+            {group.label ? (
+              <span className="mr-1 text-xs font-medium uppercase tracking-wide text-gray-500">
+                {group.label}
+              </span>
+            ) : null}
+            {group.options.map((filter) => {
+              const active = studentStatusFilterIsActive(statusFilters, filter.id);
+              return (
+                <Button
+                  key={filter.id}
+                  type="button"
+                  size="sm"
+                  variant={active ? "secondary" : "outline"}
+                  aria-pressed={active}
+                  onClick={() =>
+                    setStatusFilters((prev) =>
+                      toggleStudentStatusFilter(prev, filter.id)
+                    )
+                  }
+                >
+                  {filter.label}
+                  <span className="ml-1.5 text-xs opacity-70">
+                    {countFor(filter.id)}
+                  </span>
+                </Button>
+              );
+            })}
+          </div>
+        ))}
       </div>
 
       <p className="text-sm text-gray-500">

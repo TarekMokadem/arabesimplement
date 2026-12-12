@@ -17,12 +17,26 @@ enum UserRole {
 /** Classement admin d’un élève (suivi), indépendant du paiement Stripe. */
 enum StudentFollowUp {
   A_CLASSER
-  EN_ATTENTE_CLASSE
-  CONTINUE
+  PAYE_EN_ATTENTE_CLASSE
+  EN_ATTENTE_PAIEMENT
   PAIEMENT_A_RENOUVELER
+  RETARD_PAIEMENT
+  COURS_EN_COURS
+  FORMATION_TERMINEE_CONTINUE
+  FORMATION_TERMINEE_DECISION
+  EN_PAUSE
+  SOUHAITE_ARRETER
+  A_ARRETE
   PROBLEME
   A_RECONTACTER
-  SOUHAITE_ARRETER
+  EN_ATTENTE_REPONSE
+  CLASSE_A_TROUVER
+  CHANGEMENT_PROFESSEUR
+  COURS_A_RATTRAPER
+  TEMOIGNAGE_A_DEMANDER
+  /// Anciens tags, remplacés par le catalogue ci-dessus.
+  EN_ATTENTE_CLASSE
+  CONTINUE
 }
 
 /** Lien e-mail : mot de passe oublié (public) ou changement demandé depuis l’espace élève. */
@@ -74,6 +88,7 @@ enum OrderStatus {
   PAID
   FAILED
   REFUNDED
+  CANCELED
 }
 
 /** Compte PayPal.me actif pour les virements directs (hors Stripe Checkout). */

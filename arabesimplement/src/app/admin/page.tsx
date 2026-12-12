@@ -25,7 +25,7 @@ import { getAdminDiscoveryLeadSummary } from "@/lib/data/discovery-leads.service
 import { isDatabaseConfigured } from "@/lib/utils/database";
 import {
   orderStatusBadgeClass,
-  orderStatusLabel,
+  orderStatusLabelForChannel,
 } from "@/lib/orders/order-status-display";
 
 export default async function AdminDashboardPage() {
@@ -174,7 +174,10 @@ export default async function AdminDashboardPage() {
                         <Badge
                           className={`text-xs ${orderStatusBadgeClass(order.status)}`}
                         >
-                          {orderStatusLabel(order.status)}
+                          {orderStatusLabelForChannel(
+                            order.status,
+                            order.paymentChannelLabel
+                          )}
                         </Badge>
                       </div>
                     </Link>

@@ -32,6 +32,7 @@ import {
   type CheckoutActor,
 } from "@/lib/orders/create-pending-order";
 import { ensureEnrollmentsForPaidOrder } from "@/lib/orders/fulfill-order";
+import { recordOrderPaymentOutcome } from "@/lib/stripe/payment-events";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/app/(auth)/actions";
 import { createStripeOnceAmountOffCoupon } from "@/lib/stripe/promo-coupon";
@@ -437,6 +438,10 @@ export async function syncPaidOrderFromStripe(
         await ensureEnrollmentsForPaidOrder(id);
         return { success: true, statut: "PAID" };
       }
+      if (sub.status === "canceled" || sub.status === "incomplete_expired") {
+        await recordOrderPaymentOutcome(id, "CANCELED");
+        return { success: true, statut: "FINAL" };
+      }
       return { success: true, statut: "PENDING" };
     }
 
@@ -456,6 +461,14 @@ export async function syncPaidOrderFromStripe(
         });
         await ensureEnrollmentsForPaidOrder(id);
         return { success: true, statut: "PAID" };
+      }
+      if (pi.status === "canceled") {
+        await recordOrderPaymentOutcome(id, "CANCELED");
+        return { success: true, statut: "FINAL" };
+      }
+      if (pi.status === "requires_payment_method" && pi.last_payment_error) {
+        await recordOrderPaymentOutcome(id, "FAILED");
+        return { success: true, statut: "FINAL" };
       }
     }
 

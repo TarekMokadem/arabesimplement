@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import {
   orderCanBeMarkedPaid,
   orderStatusBadgeClass,
-  orderStatusLabel,
+  orderStatusLabelForChannel,
 } from "@/lib/orders/order-status-display";
 import { MarkOrderPaidButton } from "@/app/admin/paiements/MarkOrderPaidButton";
 import { DeleteOrderButton } from "@/app/admin/paiements/DeleteOrderButton";
@@ -37,6 +37,7 @@ const FILTERS: { id: "ALL" | OrderStatus; label: string }[] = [
   { id: "PAID", label: "Payés" },
   { id: "PENDING", label: "En attente" },
   { id: "FAILED", label: "Échoués" },
+  { id: "CANCELED", label: "Annulés" },
   { id: "REFUNDED", label: "Remboursés" },
 ];
 
@@ -228,7 +229,7 @@ export function PaiementsHistoryTable({
                     </td>
                     <td className="p-4">
                       <Badge className={orderStatusBadgeClass(p.statut)}>
-                        {orderStatusLabel(p.statut)}
+                        {orderStatusLabelForChannel(p.statut, p.paymentChannelLabel)}
                       </Badge>
                     </td>
                     <td className="p-4 text-gray-500 whitespace-nowrap">

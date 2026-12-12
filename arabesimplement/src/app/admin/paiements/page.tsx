@@ -29,9 +29,10 @@ export default async function PaiementsPage() {
             <span className="font-bold text-accent">{total.toFixed(2)} €</span>
           </p>
           <p className="text-sm text-gray-500 mt-2 max-w-2xl">
-            Cochez les lignes pour retirer les faux paiements ou les tests de
-            l’historique. Un paiement PayPal.me reste « en attente » jusqu’à{" "}
-            <strong>Marquer payé</strong>.
+            Stripe met à jour tout seul les statuts payé, échoué, annulé et non
+            terminé. Un paiement PayPal.me reste « en attente » jusqu’à{" "}
+            <strong>Marquer payé</strong>. Cochez les lignes pour retirer un test
+            de l’historique. Le site n’envoie aucun remboursement.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

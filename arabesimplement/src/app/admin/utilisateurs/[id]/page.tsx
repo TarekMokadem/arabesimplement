@@ -167,7 +167,7 @@ export default async function AdminLearnerDetailPage({
             Tags
           </h2>
           <p className="text-sm text-gray-600">
-            Un élève peut avoir plusieurs tags. Cliquez pour les ajouter ou les retirer.
+            Paiements et cours se combinent. Sans tag, l’élève reste « À classer ».
           </p>
           <StudentFollowUpTags
             userId={user.id}

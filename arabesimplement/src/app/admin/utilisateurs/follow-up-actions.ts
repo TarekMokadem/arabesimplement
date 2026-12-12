@@ -27,9 +27,6 @@ export async function setStudentFollowUps(
     return { success: false, error: "Tag inconnu." };
   }
   const next = orderedStudentFollowUps(suivis);
-  if (next.length === 0) {
-    return { success: false, error: "Choisissez au moins un tag." };
-  }
 
   try {
     const user = await prisma.user.findUnique({

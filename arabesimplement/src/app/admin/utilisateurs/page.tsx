@@ -43,7 +43,7 @@ export default async function UtilisateursPage() {
             Élèves
           </h1>
           <p className="mt-1 text-gray-500">
-            Les tags se choisissent sur la fiche de l’élève. Ici, filtrez par tag ou par formation.
+            Les tags se choisissent sur la fiche. Ici, filtrez par paiement, par cours ou par formation.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

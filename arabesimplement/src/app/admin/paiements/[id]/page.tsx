@@ -12,7 +12,7 @@ import { getAdminOrderById } from "@/lib/data/admin.service";
 import {
   orderCanBeMarkedPaid,
   orderStatusBadgeClass,
-  orderStatusLabel,
+  orderStatusLabelForChannel,
 } from "@/lib/orders/order-status-display";
 import { studentSexLabel } from "@/lib/orders/billing-snapshot";
 import { HOURLY_SLOTS_PRICING } from "@/lib/scheduling-mode";
@@ -127,7 +127,7 @@ export default async function AdminPaiementDetailPage({
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <Badge className={orderStatusBadgeClass(order.statut)}>
-              {orderStatusLabel(order.statut)}
+              {orderStatusLabelForChannel(order.statut, order.paymentChannelLabel)}
             </Badge>
             {orderCanBeMarkedPaid(order.statut) ? (
               <MarkOrderPaidButton
@@ -298,7 +298,7 @@ export default async function AdminPaiementDetailPage({
           <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-4">
             <DetailField label="Canal">{order.paymentChannelLabel}</DetailField>
             <DetailField label="Statut">
-              {orderStatusLabel(order.statut)}
+              {orderStatusLabelForChannel(order.statut, order.paymentChannelLabel)}
             </DetailField>
             {order.discountEuros > 0 ? (
               <>

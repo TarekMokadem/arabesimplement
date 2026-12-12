@@ -55,11 +55,15 @@ export async function confirmPendingOrderAsReceived(
   if (order.statut === "PAID") {
     return { success: true };
   }
-  if (order.statut !== "PENDING" && order.statut !== "FAILED") {
+  if (
+    order.statut !== "PENDING" &&
+    order.statut !== "FAILED" &&
+    order.statut !== "CANCELED"
+  ) {
     return {
       success: false,
       error:
-        "Seules les commandes en attente ou marquées échouées peuvent être validées ainsi.",
+        "Seules les commandes en attente, échouées ou annulées peuvent être validées ainsi.",
     };
   }
 

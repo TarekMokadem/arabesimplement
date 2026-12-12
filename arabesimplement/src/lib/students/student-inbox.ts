@@ -1,6 +1,7 @@
 import {
+  STUDENT_FOLLOW_UP_GROUPS,
   STUDENT_FOLLOW_UP_IDS,
-  STUDENT_FOLLOW_UP_OPTIONS,
+  studentFollowUpLabel,
   studentNeedsFollowUp,
   type StudentFollowUpId,
 } from "@/lib/students/follow-up";
@@ -13,30 +14,44 @@ export const STUDENT_STATUS_FILTER_IDS = [
 
 export type StudentStatusFilterId = (typeof STUDENT_STATUS_FILTER_IDS)[number];
 
-export const STUDENT_STATUS_FILTER_OPTIONS: {
+type StatusFilterOption = {
   id: StudentStatusFilterId;
   label: string;
-}[] = [
+};
+
+const VIEW_FILTERS: StatusFilterOption[] = [
   { id: "ALL", label: "Tous" },
   { id: "OPEN", label: "À suivre" },
-  ...STUDENT_FOLLOW_UP_OPTIONS,
+  { id: "A_CLASSER", label: "À classer" },
+];
+
+export const STUDENT_STATUS_FILTER_GROUPS: {
+  id: string;
+  label: string | null;
+  options: StatusFilterOption[];
+}[] = [
+  { id: "vue", label: null, options: VIEW_FILTERS },
+  ...STUDENT_FOLLOW_UP_GROUPS.map((group) => ({
+    id: group.id,
+    label: group.label,
+    options: group.ids.map((id) => ({
+      id,
+      label: studentFollowUpLabel(id),
+    })),
+  })),
 ];
 
 type StatusFilterWithoutAll = Exclude<StudentStatusFilterId, "ALL">;
 
-const OPPOSITES: Record<
-  StatusFilterWithoutAll,
-  readonly StatusFilterWithoutAll[]
-> = {
-  OPEN: ["CONTINUE", "SOUHAITE_ARRETER"],
-  A_CLASSER: [],
-  EN_ATTENTE_CLASSE: [],
-  CONTINUE: ["OPEN"],
-  PAIEMENT_A_RENOUVELER: [],
-  PROBLEME: [],
-  A_RECONTACTER: [],
-  SOUHAITE_ARRETER: ["OPEN"],
-};
+const SETTLED_FILTERS = ["COURS_EN_COURS", "A_ARRETE"] as const satisfies readonly StatusFilterWithoutAll[];
+
+function oppositesOf(
+  id: StatusFilterWithoutAll
+): readonly StatusFilterWithoutAll[] {
+  if (id === "OPEN") return SETTLED_FILTERS;
+  if (id === "COURS_EN_COURS" || id === "A_ARRETE") return ["OPEN"];
+  return [];
+}
 
 export const STUDENT_ROLE_FILTER_IDS = ["STUDENT", "ADMIN"] as const;
 export type StudentRoleFilterId = (typeof STUDENT_ROLE_FILTER_IDS)[number];
@@ -88,7 +103,7 @@ export function toggleStudentStatusFilter(
     return [...next];
   }
   next.add(clicked);
-  for (const opposite of OPPOSITES[clicked]) {
+  for (const opposite of oppositesOf(clicked)) {
     next.delete(opposite);
   }
   return [...next];

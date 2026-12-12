@@ -106,7 +106,7 @@ export interface Order {
   id: string;
   userId: string;
   total: number;
-  statut: "PENDING" | "PAID" | "FAILED" | "REFUNDED";
+  statut: "PENDING" | "PAID" | "FAILED" | "CANCELED" | "REFUNDED";
   stripePaymentIntentId?: string;
   reglementSigneAt?: Date;
   reglementIp?: string;

@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 };
 
 function orderStatutLabel(
-  s: "PENDING" | "PAID" | "FAILED" | "REFUNDED"
+  s: "PENDING" | "PAID" | "FAILED" | "CANCELED" | "REFUNDED"
 ): string {
   switch (s) {
     case "PAID":
@@ -38,6 +38,10 @@ function orderStatutLabel(
       return "Remboursée";
     case "FAILED":
       return "Échouée";
+    case "CANCELED":
+      return "Annulée";
+    case "PENDING":
+      return "En attente";
     default:
       return s;
   }
